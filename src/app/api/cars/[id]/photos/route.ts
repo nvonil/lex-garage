@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     try {
         user = await requireUser();
     } catch {
-        return NextResponse.json({ error: "must be logged in", status: 401 });
+        return NextResponse.json({ error: "must be logged in" }, { status: 401 });
     }
 
     const { id } = await params;
@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-        return NextResponse.json({ errro: "file must be jpeg, png, or webp" }, { status: 400 });
+        return NextResponse.json({ error: "file must be jpeg, png, or webp" }, { status: 400 });
     }
 
     if (file.size > MAX_SIZE_BYTES) {

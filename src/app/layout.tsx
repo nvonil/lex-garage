@@ -31,7 +31,8 @@ export default async function RootLayout({
     return (
         <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
             <body className="flex flex-col min-h-full font-sans">
-                <Nav user={user} />
+                {/* key resets Nav's state (closes its menu) whenever the logged-in user changes */}
+                <Nav key={user?.id ?? "guest"} user={user} />
                 {children}
             </body>
         </html>
