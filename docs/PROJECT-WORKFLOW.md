@@ -36,7 +36,19 @@
 - Hosted on Vercel, connected to the GitHub repo.
 - Pushing to `main` triggers a **production** deploy (the live site). Pushing to any other branch triggers a **preview** deploy at its own temporary URL — automatic on every push, nothing to configure per-branch.
 - Build command runs `prisma generate` before `next build` (`package.json` → `"build": "prisma generate && next build"`) — required because the generated Prisma Client isn't committed to git, and Vercel's build starts from a clean checkout every time.
-- **Production has its own Postgres database and Blob store, completely separate from local dev.** Different credentials, different data — local `.env` and Vercel's environment variables never sync automatically.
+- **There are three separate databases** — different data in each, and nothing syncs between them automatically:
+
+  | Database | Lives on | Used by | Picked up from |
+  |---|---|---|---|
+  | `lex_garage` (dev) | your Mac | `npm run dev` | `.env` |
+  | `lex_garage_test` | your Mac | `npm test` | `.env.test` |
+  | production | Vercel | the live site | Vercel's environment variables |
+
+  Production also has its own Blob store, separate from local dev. Both local databases live on the same local Postgres server, so it must be running for either `npm run dev` or `npm test`. Every test wipes the tables it uses, so `.env.test` must only ever point at `lex_garage_test`.
+- ⚠️ **New migrations must be applied to the test database too.** `npx prisma migrate dev` only updates `lex_garage`, so run this once after each new migration, or tests will fail on a missing table or column:
+  ```bash
+  DATABASE_URL="<lex_garage_test connection string from .env.test>" npx prisma migrate deploy
+  ```
 - ⚠️ **Manual step, easy to forget:** a new migration does **not** apply to production automatically on deploy. Run it by hand, once, pointed at production only:
   ```bash
   DATABASE_URL="<production connection string>" npx prisma migrate deploy
