@@ -15,17 +15,19 @@ export default function PhotoCreateButton({ carID }: { carID: string }) {
     const [error, setError] = useState("");
     const [uploading, setUploading] = useState(false);
 
+    // Frees the old preview URL's memory whenever it's replaced, and when the component unmounts
     useEffect(() => {
-        if (!file) {
-            setPreviewUrl(null);
-            return;
-        }
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
 
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
+    function selectFile(newFile: File | null) {
+        setFile(newFile);
+        setPreviewUrl(newFile ? URL.createObjectURL(newFile) : null);
+    }
 
     function openModal() {
         setIsOpen(true);
@@ -36,7 +38,7 @@ export default function PhotoCreateButton({ carID }: { carID: string }) {
         setIsVisible(false);
         setTimeout(() => {
             setIsOpen(false);
-            setFile(null);
+            selectFile(null);
             setError("");
         }, 300);
     }
@@ -107,7 +109,7 @@ export default function PhotoCreateButton({ carID }: { carID: string }) {
                                     id="photo"
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                                    onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
                                     className="hidden"
                                 />
                             </div>

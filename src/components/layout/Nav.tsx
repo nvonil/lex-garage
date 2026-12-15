@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import type { User } from "@/generated/prisma/client";
 
@@ -11,10 +11,6 @@ import { CarFront, User as UserIcon } from "lucide-react";
 
 export default function Nav({ user }: { user: User | null }) {
     const [isOpen, setIsOpen] = useState(false);
-
-    useEffect(() => {
-        setIsOpen(false);
-    }, [user?.id]);
 
     return (
         <header className="flex justify-between items-center h-20 px-4 sm:px-8 md:px-12">
